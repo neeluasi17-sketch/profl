@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Student Profile Form</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap">
+<style>
+/* Layout: split page. Left = live ID-card preview that fills as the form is completed. Right = the form. Stacks on phones. */
+:root {
+  --bg: #eef2f6;
+  --surface: #ffffff;
+  --surface-2: #f5f8fb;
+  --ink: #0f1e2e;
+  --ink-soft: #566677;
+  --line: #d6dee7;
+  --accent: #0b6e6e;
+  --accent-ink: #ffffff;
+  --accent-soft: #dff1f0;
+  --warm: #e8a33d;
+  --danger: #c2362b;
+  --danger-soft: #fbe9e7;
+  --ok: #1d7a46;
+  --panel: #0f2a3a;
+  --panel-ink: #e9f3f5;
+  --panel-soft: #9db8c2;
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a141c; --surface: #111f2a; --surface-2: #162634; --ink: #e8f0f5; --ink-soft: #9aaebb;
+    --line: #26394a; --accent: #4fc3c0; --accent-ink: #04201f; --accent-soft: #14383a;
+    --warm: #f0b552; --danger: #ff8a7d; --danger-soft: #3a1c1a; --ok: #5fd08f;
+    --panel: #0d2230; --panel-ink: #e9f3f5; --panel-soft: #8fb0bc;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a141c; --surface: #111f2a; --surface-2: #162634; --ink: #e8f0f5; --ink-soft: #9aaebb;
+  --line: #26394a; --accent: #4fc3c0; --accent-ink: #04201f; --accent-soft: #14383a;
+  --warm: #f0b552; --danger: #ff8a7d; --danger-soft: #3a1c1a; --ok: #5fd08f;
+  --panel: #0d2230; --panel-ink: #e9f3f5; --panel-soft: #8fb0bc;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-block: 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.shell {
+  max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 340px minmax(0, 1fr);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+  box-shadow: 0 18px 50px -24px rgba(15, 30, 46, .35);
+}
+
+/* Left panel */
+.side {
+  background: var(--panel); color: var(--panel-ink); padding: 36px 28px; display: flex; flex-direction: column; gap: 28px;
+  background-image: radial-gradient(circle at 100% 0%, rgba(79,195,192,.18), transparent 55%);
+}
+.brand { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--panel-soft); font-weight: 600; }
+.side h1 { font-family: var(--font-display); font-size: 28px; line-height: 1.15; margin: 8px 0 10px; text-wrap: balance; }
+.side p { margin: 0; color: var(--panel-soft); font-size: 14px; }
+
+.idcard {
+  background: var(--surface); color: var(--ink); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 10px 30px -12px rgba(0,0,0,.5); position: relative;
+}
+.idcard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--warm); border-radius: 14px 14px 0 0; }
+.idtop { display: flex; gap: 14px; align-items: center; padding-top: 6px; }
+.idphoto {
+  width: 76px; height: 92px; border-radius: 8px; background: var(--surface-2); border: 1px dashed var(--line);
+  display: grid; place-items: center; overflow: hidden; flex: none; color: var(--ink-soft);
+}
+.idphoto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.idname { font-family: var(--font-display); font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
+.idsub { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+.idrows { display: grid; gap: 8px; margin: 0; }
+.idrows div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; }
+.idrows dt { color: var(--ink-soft); }
+.idrows dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.side .note { font-size: 12.5px; color: var(--panel-soft); margin-top: auto; }
+
+/* Form */
+.main { padding: 36px 40px 40px; min-width: 0; }
+.main h2 { font-family: var(--font-display); font-size: 22px; margin: 0 0 4px; }
+.lead { margin: 0 0 24px; color: var(--ink-soft); }
+fieldset { border: 0; padding: 0; margin: 0 0 28px; min-width: 0; }
+legend { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--accent); padding: 0 0 12px; width: 100%; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+.full { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+label, .lbl { font-weight: 600; font-size: 13.5px; }
+.req { color: var(--danger); margin-left: 2px; }
+input[type="text"], input[type="number"], input[type="tel"], input[type="email"], input[type="password"], select {
+  font: inherit; color: var(--ink); background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 10px;
+  padding: 11px 13px; width: 100%; transition: border-color .15s, box-shadow .15s, background .15s;
+}
+select { appearance: none; padding-right: 38px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%), linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%);
+  background-position: calc(100% - 19px) 55%, calc(100% - 14px) 55%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+input:hover, select:hover { border-color: var(--ink-soft); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input:focus, select:focus { border-color: var(--accent); background: var(--surface); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.invalid input, .invalid select, .invalid .drop { border-color: var(--danger); background: var(--danger-soft); }
+.invalid input:focus, .invalid select:focus { box-shadow: 0 0 0 3px var(--danger-soft); }
+.err { color: var(--danger); font-size: 12.5px; font-weight: 600; min-height: 0; display: none; }
+.invalid .err { display: block; }
+.hint { color: var(--ink-soft); font-size: 12.5px; }
+
+/* Gender segmented */
+.seg { display: flex; gap: 10px; flex-wrap: wrap; }
+.seg label { position: relative; flex: 1 1 90px; margin: 0; }
+.seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.seg span {
+  display: block; text-align: center; padding: 11px 10px; border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--surface-2); font-weight: 600; transition: all .15s;
+}
+.seg input:hover + span { border-color: var(--ink-soft); }
+.seg input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.seg input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.invalid .seg span { border-color: var(--danger); }
+
+/* Photo drop zone */
+.drop {
+  border: 2px dashed var(--line); border-radius: 12px; background: var(--surface-2); padding: 18px; display: flex; gap: 18px;
+  align-items: center; cursor: pointer; transition: border-color .15s, background .15s; flex-wrap: wrap;
+}
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.drop:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.thumb { width: 88px; height: 108px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; flex: none; color: var(--ink-soft); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.dropText { min-width: 0; flex: 1 1 180px; }
+.dropText strong { display: block; }
+.link { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.fname { margin-top: 6px; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.rm { font: inherit; background: none; border: 0; color: var(--danger); font-weight: 700; cursor: pointer; padding: 0; margin-left: 8px; text-decoration: underline; }
+
+/* Actions */
+.actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; padding-top: 4px; }
+.btn { font: inherit; font-weight: 700; border-radius: 10px; padding: 13px 26px; border: 1.5px solid transparent; cursor: pointer; transition: transform .1s, background .15s; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.btn.ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+.btn.ghost:hover { border-color: var(--ink-soft); }
+.summary { display: none; background: var(--danger-soft); color: var(--danger); border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 13.5px; margin-bottom: 18px; }
+.summary.show { display: block; }
+
+/* Review */
+.review { display: block; }
+.rv-top { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+.rv-photo { width: 110px; height: 136px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); flex: none; }
+.rv-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rv-list { margin: 0 0 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+.rv-list div { padding: 12px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.rv-list dt { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); font-weight: 700; }
+.rv-list dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 4px 12px; margin-bottom: 8px; }
+.dl-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+.dl-status { min-height: 1.4em; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); margin: 0 auto 14px; }
+
+/* Success */
+.done { display: none; text-align: center; padding: 40px 12px; }
+.done.show { display: block; }
+.tick { width: 64px; height: 64px; border-radius: 50%; background: var(--accent-soft); color: var(--ok); display: grid; place-items: center; margin: 0 auto 16px; }
+.done h2 { font-size: 24px; }
+.done p { color: var(--ink-soft); margin: 6px auto 22px; max-width: 42ch; }
+
+.adminlink { font: inherit; font-size: 13px; font-weight: 700; background: transparent; color: var(--panel-ink); border: 1.5px solid rgba(255,255,255,.28); border-radius: 10px; padding: 9px 14px; cursor: pointer; align-self: flex-start; }
+.adminlink:hover { border-color: var(--warm); color: var(--warm); }
+.rverr { color: var(--danger); background: var(--danger-soft); font-weight: 600; border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; }
+.receipt { text-align: left; max-width: 520px; margin: 0 auto 20px; }
+.csvbox { width: 100%; min-height: 130px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px; margin: 0 0 14px; }
+.login { max-width: 380px; }
+.login .field { margin-bottom: 16px; }
+.shell.admin { grid-template-columns: minmax(0, 1fr); }
+.shell.admin .side { display: none; }
+.dash-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 8px; }
+.dash-head .actions { padding: 0; }
+.dash-head .btn { padding: 10px 18px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.stat b { display: block; font-family: var(--font-display); font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); font-weight: 700; }
+.bks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 24px; }
+.bk h3 { font-size: 12px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); }
+.bkrow { margin-bottom: 10px; font-size: 13.5px; }
+.bkrow .lab { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.track { height: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+.fill { height: 100%; background: var(--accent); border-radius: 99px; }
+.tools { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.tools input { flex: 1 1 220px; min-width: 0; width: auto; }
+.tools select { flex: 0 1 190px; width: auto; }
+.tblwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.tbl { border-collapse: collapse; width: 100%; min-width: 980px; font-size: 13.5px; }
+.tbl th { text-align: left; padding: 10px 12px; background: var(--surface-2); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); white-space: nowrap; }
+.tbl td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+.tbl img { width: 36px; height: 45px; object-fit: cover; border-radius: 5px; display: block; }
+.empty { padding: 28px; text-align: center; color: var(--ink-soft); border: 1px dashed var(--line); border-radius: 12px; }
+
+.back { display: flex; align-items: center; gap: 6px; font: inherit; font-weight: 700; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0 0 16px; }
+.back:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; }
+  .side { padding: 28px 20px; }
+  .main { padding: 28px 20px 32px; }
+}
+@media (max-width: 520px) {
+  body { padding-block: 16px; }
+  .grid, .rv-list { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div>
+      <div class="brand">Student Registry</div>
+      <h1>Build your student profile</h1>
+      <p>Fill in the form and your ID card updates as you go.</p>
+    </div>
+
+    <div class="idcard" aria-label="Profile preview">
+      <div class="idtop">
+        <div class="idphoto" id="pvPhoto">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        </div>
+        <div>
+          <div class="idname" id="pvName">Your name</div>
+          <div class="idsub" id="pvDegree">Degree</div>
+        </div>
+      </div>
+      <dl class="idrows">
+        <div><dt>Gender</dt><dd id="pvGender">–</dd></div>
+        <div><dt>Age</dt><dd id="pvAge">–</dd></div>
+        <div><dt>Mobile</dt><dd id="pvMobile">–</dd></div>
+        <div><dt>Email</dt><dd id="pvEmail">–</dd></div>
+        <div><dt>Job role</dt><dd id="pvRole">–</dd></div>
+        <div><dt>Company</dt><dd id="pvCompany">–</dd></div>
+      </dl>
+    </div>
+    <div class="note">Fields marked * are required.</div>
+    <button class="adminlink" id="openAdmin" type="button">Admin login</button>
+  </aside>
+
+  <main class="main">
+    <form id="form" novalidate>
+      <h2>Student details</h2>
+      <p class="lead">Basic information, academic programme and placement preference.</p>
+      <div class="summary" id="summary" role="alert"></div>
+
+      <fieldset>
+        <legend>Personal</legend>
+        <div class="grid">
+          <div class="field full" data-field="name">
+            <label for="name">Full name<span class="req">*</span></label>
+            <input type="text" id="name" name="name" autocomplete="name" placeholder="e.g. Ananya Sharma" maxlength="60" aria-describedby="e-name">
+            <div class="err" id="e-name"></div>
+          </div>
+
+          <div class="field" data-field="gender">
+            <span class="lbl" id="l-gender">Gender<span class="req">*</span></span>
+            <div class="seg" role="radiogroup" aria-labelledby="l-gender" aria-describedby="e-gender">
+              <label><input type="radio" name="gender" value="Male"><span>Male</span></label>
+              <label><input type="radio" name="gender" value="Female"><span>Female</span></label>
+              <label><input type="radio" name="gender" value="Other"><span>Other</span></label>
+            </div>
+            <div class="err" id="e-gender"></div>
+          </div>
+
+          <div class="field" data-field="age">
+            <label for="age">Age<span class="req">*</span></label>
+            <input type="number" id="age" name="age" inputmode="numeric" placeholder="e.g. 21" min="16" max="60" step="1" aria-describedby="e-age">
+            <div class="err" id="e-age"></div>
+          </div>
+
+          <div class="field" data-field="mobile">
+            <label for="mobile">Mobile number<span class="req">*</span></label>
+            <input type="tel" id="mobile" name="mobile" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" maxlength="14" aria-describedby="e-mobile">
+            <div class="err" id="e-mobile"></div>
+          </div>
+
+          <div class="field" data-field="email">
+            <label for="email">Email address<span class="req">*</span></label>
+            <input type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com" maxlength="80" aria-describedby="e-email">
+            <div class="err" id="e-email"></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Academic and career</legend>
+        <div class="grid">
+          <div class="field full" data-field="degree">
+            <label for="degree">Degree<span class="req">*</span></label>
+            <select id="degree" name="degree" aria-describedby="e-degree">
+              <option value="">Select your degree</option>
+              <option>B.Sc. CS</option>
+              <option>M.Sc. CS</option>
+              <option>BCA</option>
+              <option>MCA</option>
+            </select>
+            <div class="err" id="e-degree"></div>
+          </div>
+
+          <div class="field" data-field="role">
+            <label for="role">Job role<span class="req">*</span></label>
+            <select id="role" name="role" aria-describedby="e-role">
+              <option value="">Select a role</option>
+              <option>Developer</option>
+              <option>Analyst</option>
+              <option>Tester</option>
+              <option>Software Architect</option>
+            </select>
+            <div class="err" id="e-role"></div>
+          </div>
+
+          <div class="field" data-field="company">
+            <label for="company">Company<span class="req">*</span></label>
+            <select id="company" name="company" aria-describedby="e-company">
+              <option value="">Select a company</option>
+              <option>Google</option>
+              <option>Amazon</option>
+              <option>Flipkart</option>
+              <option>Microsoft</option>
+            </select>
+            <div class="err" id="e-company"></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Photograph</legend>
+        <div class="field" data-field="photo">
+          <span class="lbl" id="l-photo">Passport-style photo<span class="req">*</span></span>
+          <label class="drop" id="drop" for="photo">
+            <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="e-photo">
+            <div class="thumb" id="thumb">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            </div>
+            <div class="dropText">
+              <strong>Drag a photo here or <span class="link">browse</span></strong>
+              <span class="hint">JPG, PNG or WebP, up to 2 MB.</span>
+              <div class="fname" id="fname" hidden></div>
+            </div>
+          </label>
+          <div class="err" id="e-photo"></div>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" class="btn primary">Preview details</button>
+        <button type="button" class="btn ghost" id="reset">Clear form</button>
+      </div>
+    </form>
+
+    <section class="review" id="review" hidden>
+      <button type="button" class="back">← Back</button>
+      <h2>Review your details</h2>
+      <p class="lead">Check everything below. Nothing is submitted until you confirm.</p>
+      <div class="rv-top">
+        <div class="rv-photo"><img id="rvImg" alt="Your photograph"></div>
+        <div><div class="badge">Preview</div><div class="idname" id="rvName"></div><div class="idsub" id="rvSub"></div></div>
+      </div>
+      <dl class="rv-list" id="rvList"></dl>
+      <p class="rverr" id="rvErr" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="confirm">Confirm and submit</button>
+        <button type="button" class="btn ghost" id="edit">Edit details</button>
+      </div>
+    </section>
+
+    <section class="done" id="done" aria-live="polite">
+      <button type="button" class="back">← Back to form</button>
+      <div class="tick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2 id="doneTitle">Details received</h2>
+      <p>Registration <strong id="regId"></strong> is complete.</p>
+      <p id="saveStatus" style="margin-top:-12px"></p>
+      <dl class="rv-list receipt" id="receipt"></dl>
+      <div class="dl-row">
+        <button class="btn primary" id="copySlip" type="button">Copy details</button>
+        <button class="btn ghost" id="dlSlip" type="button" hidden>Download registration</button>
+      </div>
+      <p class="dl-status" id="dlStatus" role="status"></p>
+      <textarea class="csvbox" id="copyBox" readonly hidden aria-label="Registration details"></textarea>
+      <button class="btn ghost" id="again" type="button">Add another student</button>
+    </section>
+
+    <section class="login" id="login" hidden>
+      <button type="button" class="back">← Back</button>
+      <h2>Admin sign in</h2>
+      <p class="lead">Enter the administrator credentials to view registrations.</p>
+      <form id="loginForm" novalidate>
+        <div class="field"><label for="aUser">Username</label><input type="text" id="aUser" autocomplete="username"></div>
+        <div class="field"><label for="aPass">Password</label><input type="password" id="aPass" autocomplete="current-password"></div>
+        <p class="rverr" id="loginErr" role="alert" hidden></p>
+        <div class="actions">
+          <button type="submit" class="btn primary">Sign in</button>
+          <button type="button" class="btn ghost" id="loginBack">Back to form</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="dash" hidden>
+      <button type="button" class="back">← Back to form</button>
+      <div class="dash-head">
+        <div><h2>Admin dashboard</h2><p class="lead">Registrations submitted through this form.</p></div>
+        <div class="actions">
+          <button type="button" class="btn primary" id="dashCsv">Download CSV</button>
+          <button type="button" class="btn ghost" id="dashCopy">Copy CSV</button>
+          <button type="button" class="btn ghost" id="refresh">Refresh</button>
+          <button type="button" class="btn ghost" id="logout">Sign out</button>
+        </div>
+      </div>
+      <p class="dl-status" id="dashStatus" role="status" style="margin:0 0 12px"></p>
+      <textarea class="csvbox" id="csvBox" readonly hidden aria-label="CSV data"></textarea>
+      <div class="stats" id="stats"></div>
+      <div class="bks" id="bks"></div>
+      <div class="tools">
+        <input type="text" id="q" placeholder="Search name, email, mobile or reg. no." aria-label="Search registrations">
+        <select id="fDegree" aria-label="Filter by degree"><option value="">All degrees</option><option>B.Sc. CS</option><option>M.Sc. CS</option><option>BCA</option><option>MCA</option></select>
+      </div>
+      <div class="tblwrap" id="tblWrap" hidden>
+        <table class="tbl">
+          <thead><tr><th>Photo</th><th>Reg. no.</th><th>Name</th><th>Gender</th><th>Age</th><th>Mobile</th><th>Email</th><th>Degree</th><th>Job role</th><th>Company</th><th>Submitted</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="empty"></p>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), photoInput = $("photo"), photoURL = null, photoFile = null;
+  var MAX = 2 * 1024 * 1024, TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+  var rules = {
+    name: function () {
+      var v = $("name").value.trim();
+      if (!v) return "Enter your full name.";
+      if (v.length < 3) return "Name must be at least 3 characters.";
+      if (!/^[A-Za-z][A-Za-z .'\-]*$/.test(v)) return "Use letters, spaces, dots or hyphens only.";
+      return "";
+    },
+    gender: function () { return form.elements.gender.value ? "" : "Select a gender."; },
+    age: function () {
+      var raw = $("age").value.trim();
+      if (!raw) return "Enter your age.";
+      var n = Number(raw);
+      if (!Number.isInteger(n)) return "Age must be a whole number.";
+      if (n < 16 || n > 60) return "Age must be between 16 and 60.";
+      return "";
+    },
+    mobile: function () {
+      var v = $("mobile").value.trim().replace(/[\s-]/g, "");
+      if (!v) return "Enter your mobile number.";
+      if (!/^(\+91|91|0)?\d+$/.test(v)) return "Use digits only.";
+      var d = v.replace(/^(\+91|91|0)(?=\d{10}$)/, "");
+      if (!/^[6-9]\d{9}$/.test(d)) return "Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9.";
+      return "";
+    },
+    email: function () {
+      var v = $("email").value.trim();
+      if (!v) return "Enter your email address.";
+      if (!/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$/.test(v)) return "Enter a valid email, like name@example.com.";
+      return "";
+    },
+    degree: function () { return $("degree").value ? "" : "Select your degree."; },
+    role: function () { return $("role").value ? "" : "Select a job role."; },
+    company: function () { return $("company").value ? "" : "Select a company."; },
+    photo: function () {
+      if (!photoFile) return "Upload your photograph.";
+      if (TYPES.indexOf(photoFile.type) < 0) return "Photo must be a JPG, PNG or WebP image.";
+      if (photoFile.size > MAX) return "Photo is " + (photoFile.size / 1048576).toFixed(1) + " MB. Maximum is 2 MB.";
+      return "";
+    }
+  };
+
+  function show(key, msg) {
+    var f = document.querySelector('[data-field="' + key + '"]');
+    f.classList.toggle("invalid", !!msg);
+    $("e-" + key).textContent = msg;
+    var ctl = key === "gender" ? f.querySelector("input") : $(key);
+    if (ctl && key !== "gender") ctl.setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+  function check(key) { var m = rules[key](); show(key, m); return m; }
+
+  /* live preview */
+  function preview() {
+    var n = $("name").value.trim();
+    $("pvName").textContent = n || "Your name";
+    $("pvDegree").textContent = $("degree").value || "Degree";
+    $("pvGender").textContent = form.elements.gender.value || "–";
+    $("pvAge").textContent = $("age").value ? $("age").value + " yrs" : "–";
+    $("pvMobile").textContent = $("mobile").value.trim() || "–";
+    $("pvEmail").textContent = $("email").value.trim() || "–";
+    $("pvRole").textContent = $("role").value || "–";
+    $("pvCompany").textContent = $("company").value || "–";
+  }
+
+  /* validate on blur, re-validate on input once touched */
+  var touched = {};
+  ["name", "age", "mobile", "email", "degree", "role", "company"].forEach(function (k) {
+    var el = $(k);
+    el.addEventListener("blur", function () { touched[k] = true; check(k); });
+    el.addEventListener(k === "degree" || k === "role" || k === "company" ? "change" : "input", function () {
+      preview(); if (touched[k] || el.closest(".invalid")) check(k);
+    });
+  });
+  Array.prototype.forEach.call(form.elements.gender, function (r) {
+    r.addEventListener("change", function () { preview(); check("gender"); });
+  });
+
+  /* photo handling */
+  function setPhoto(file) {
+    if (photoURL) { URL.revokeObjectURL(photoURL); photoURL = null; }
+    photoFile = file || null;
+    var thumb = $("thumb"), pv = $("pvPhoto"), fname = $("fname");
+    var msg = photoFile ? rules.photo() : "";
+    if (photoFile && !msg) {
+      photoURL = URL.createObjectURL(photoFile);
+      thumb.innerHTML = '<img alt="Selected photograph preview" src="' + photoURL + '">';
+      pv.innerHTML = '<img alt="" src="' + photoURL + '">';
+      fname.hidden = false;
+      fname.textContent = photoFile.name + " (" + Math.max(1, Math.round(photoFile.size / 1024)) + " KB)";
+      var rm = document.createElement("button");
+      rm.type = "button"; rm.className = "rm"; rm.textContent = "Remove";
+      rm.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); photoInput.value = ""; setPhoto(null); });
+      fname.appendChild(rm);
+    } else {
+      resetPhotoUI();
+    }
+    show("photo", photoFile ? msg : (touched.photo ? rules.photo() : ""));
+  }
+  function resetPhotoUI() {
+    var cam = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+    var user = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+    $("thumb").innerHTML = cam; $("pvPhoto").innerHTML = user; $("fname").hidden = true; $("fname").textContent = "";
+  }
+  photoInput.addEventListener("change", function () { touched.photo = true; setPhoto(photoInput.files[0]); });
+  var drop = $("drop");
+  ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files[0];
+    if (!f) return;
+    touched.photo = true;
+    try { var dt = new DataTransfer(); dt.items.add(f); photoInput.files = dt.files; } catch (x) {}
+    setPhoto(f);
+  });
+
+  /* submit */
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var keys = Object.keys(rules), bad = [];
+    keys.forEach(function (k) { touched[k] = true; if (check(k)) bad.push(k); });
+    var sum = $("summary");
+    if (bad.length) {
+      sum.textContent = bad.length === 1 ? "1 field needs your attention." : bad.length + " fields need your attention.";
+      sum.classList.add("show");
+      var first = bad[0], target = first === "gender" ? form.querySelector('input[name="gender"]') : $(first);
+      if (target) target.focus();
+      return;
+    }
+    sum.classList.remove("show");
+    openReview();
+  });
+
+  /* review step */
+  function data() {
+    var d = $("mobile").value.replace(/[\s-]/g, "").replace(/^(\+91|91|0)(?=\d{10}$)/, "");
+    return {
+      name: $("name").value.trim().replace(/\s+/g, " "), gender: form.elements.gender.value, age: $("age").value.trim(),
+      mobile: "+91 " + d, email: $("email").value.trim(), degree: $("degree").value, role: $("role").value,
+      company: $("company").value, photoName: photoFile ? photoFile.name : ""
+    };
+  }
+  function openReview() {
+    var v = data(), list = $("rvList");
+    list.textContent = "";
+    [["Gender", v.gender], ["Age", v.age + " years"], ["Mobile", v.mobile], ["Email", v.email], ["Degree", v.degree], ["Job role", v.role], ["Company", v.company], ["Photograph", v.photoName]].forEach(function (r) {
+      var row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = r[0]; dd.textContent = r[1]; row.appendChild(dt); row.appendChild(dd); list.appendChild(row);
+    });
+    $("rvName").textContent = v.name;
+    $("rvSub").textContent = v.degree;
+    $("rvImg").src = photoURL;
+    form.hidden = true; $("review").hidden = false;
+    $("review").scrollIntoView({ block: "start" });
+  }
+  $("edit").addEventListener("click", function () { $("review").hidden = true; form.hidden = false; $("name").focus(); });
+
+  var regId = "", photoData = "", dlApi = null, dbApi = null, uid = null, saving = false, ready = Promise.resolve();
+  /* Set this to your Google Apps Script web app URL (see README.md). */
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfWiBdfIt7FqkCJyjt4vSy9WheZQud3KgSdnCNJknelG9WYsSwbRkqFmy9cc_BojjE/exec";
+  var configured = SCRIPT_URL.indexOf("PASTE_YOUR") < 0;
+  dlApi = { save: function (o) {
+    return new Promise(function (res, rej) {
+      try {
+        var type = /\.csv$/.test(o.filename) ? "text/csv;charset=utf-8" : "text/html;charset=utf-8";
+        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([o.data], { type: type })); a.download = o.filename;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        res({ status: "saved" });
+      } catch (e) { rej({ code: "unavailable" }); }
+    });
+  } };
+
+  /* shared helpers */
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fillList(list, pairs) {
+    list.textContent = "";
+    pairs.forEach(function (r) {
+      var row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = r[0]; dd.textContent = r[1]; row.appendChild(dt); row.appendChild(dd); list.appendChild(row);
+    });
+  }
+  function copyOrShow(text, box, st) {
+    var showBox = function () {
+      box.hidden = false; box.value = text; box.focus(); box.select();
+      st.textContent = "Select the text below and copy it.";
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { st.textContent = "Copied to clipboard."; box.hidden = true; }, showBox);
+        return;
+      }
+    } catch (x) {}
+    showBox();
+  }
+  function csvCell(s) {
+    s = s == null ? "" : String(s);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  /* resize the photo to a small thumbnail so it can be stored with the entry */
+  function thumb() {
+    return new Promise(function (res) {
+      if (!photoURL) return res("");
+      var img = new Image();
+      img.onload = function () {
+        var W = 160, H = 200, c = document.createElement("canvas"); c.width = W; c.height = H;
+        var s = Math.max(W / img.width, H / img.height), w = img.width * s, h = img.height * s;
+        c.getContext("2d").drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+        try { res(c.toDataURL("image/jpeg", 0.72)); } catch (e) { res(""); }
+      };
+      img.onerror = function () { res(""); };
+      img.src = photoURL;
+    });
+  }
+
+  /* save the entry: one document per signed-in submitter, entries keyed by registration number */
+  function persist(rec) {
+    if (!configured) return Promise.resolve("nodb");
+    var opts = { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rec) };
+    return fetch(SCRIPT_URL, opts)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.ok) return "saved";
+        throw "Google Sheets rejected the entry: " + ((j && j.error) || "unknown error") + ".";
+      })
+      .catch(function (e) {
+        if (typeof e === "string") throw e;
+        /* The browser may block reading the reply; send once more without reading it. The script ignores duplicate registration numbers. */
+        return fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: opts.headers, body: opts.body })
+          .then(function () { return "saved"; }, function () { throw "Could not reach Google Sheets. Check your connection and try again."; });
+      });
+  }
+
+  function receiptPairs() {
+    var v = data();
+    return [["Registration no.", regId], ["Name", v.name], ["Gender", v.gender], ["Age", v.age + " years"], ["Mobile", v.mobile], ["Email", v.email], ["Degree", v.degree], ["Job role", v.role], ["Company", v.company]];
+  }
+  function finish(status) {
+    saving = false; $("confirm").textContent = "Confirm and submit";
+    $("regId").textContent = regId;
+    $("doneTitle").textContent = "Thank you, " + data().name.split(" ")[0] + ".";
+    $("saveStatus").textContent = status === "saved"
+      ? "Your registration has been recorded."
+      : status === "noid"
+        ? "Your entry was NOT recorded because this view could not identify your account. Sign in to Claude, reopen the page and submit again. Meanwhile, copy your details below."
+        : "Your entry was NOT recorded because the form is not connected to Google Sheets yet. Set SCRIPT_URL in index.html. Meanwhile, copy your details below.";
+    fillList($("receipt"), receiptPairs());
+    $("dlStatus").textContent = ""; $("copyBox").hidden = true; $("dlSlip").hidden = !dlApi;
+    $("review").hidden = true; $("done").classList.add("show");
+    $("done").scrollIntoView({ block: "start" });
+  }
+  function fail(msg) {
+    saving = false; $("confirm").textContent = "Confirm and submit";
+    $("rvErr").textContent = msg; $("rvErr").hidden = false;
+  }
+  $("confirm").addEventListener("click", function () {
+    if (saving) return;
+    saving = true; $("confirm").textContent = "Saving…"; $("rvErr").hidden = true;
+    var d = new Date();
+    regId = "REG-" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-" + Math.floor(1000 + Math.random() * 9000);
+    ready.then(thumb).then(function (t) {
+      photoData = t;
+      var v = data();
+      return persist({ regId: regId, name: v.name, gender: v.gender, age: Number(v.age), mobile: v.mobile, email: v.email, degree: v.degree, role: v.role, company: v.company, photoName: v.photoName, photo: t, createdAt: d.toISOString() });
+    }).then(finish, function (msg) { fail(typeof msg === "string" ? msg : "Could not save your entry. Try again."); });
+  });
+
+  /* student copy of the registration */
+  function slipText() {
+    return "Registration confirmation\n" + receiptPairs().map(function (r) { return r[0] + ": " + r[1]; }).join("\n") + "\n";
+  }
+  function slip() {
+    var rows = receiptPairs().slice(2).map(function (r) { return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>"; }).join("");
+    var v = data(), when = new Date().toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" });
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registration ' + esc(regId) + '</title><style>' +
+      'body{font-family:Segoe UI,Arial,sans-serif;background:#eef2f6;color:#0f1e2e;margin:0;padding:32px 16px}' +
+      '.slip{max-width:560px;margin:0 auto;background:#fff;border:1px solid #d6dee7;border-radius:14px;overflow:hidden}' +
+      '.bar{background:#0f2a3a;color:#e9f3f5;padding:20px 28px}.bar small{letter-spacing:.14em;text-transform:uppercase;color:#9db8c2;font-weight:600}.bar h1{margin:4px 0 0;font-size:22px}' +
+      '.body{padding:24px 28px}.top{display:flex;gap:20px;align-items:center;margin-bottom:18px}.top img{width:96px;height:120px;object-fit:cover;border-radius:8px;border:1px solid #d6dee7}' +
+      '.nm{font-size:20px;font-weight:700}.id{color:#566677;font-size:14px;margin-top:4px}table{width:100%;border-collapse:collapse}' +
+      'th,td{text-align:left;padding:10px 0;border-bottom:1px solid #d6dee7;font-size:14px}th{width:36%;color:#566677;font-weight:600}td{font-weight:600}' +
+      '.ft{padding:14px 28px;background:#f5f8fb;color:#566677;font-size:12.5px}</style></head><body><div class="slip">' +
+      '<div class="bar"><small>Student Registry</small><h1>Registration confirmation</h1></div><div class="body"><div class="top">' +
+      (/^data:image\/jpeg;base64,/.test(photoData) ? '<img alt="Photograph" src="' + photoData + '">' : '') +
+      '<div><div class="nm">' + esc(v.name) + '</div><div class="id">Registration no. ' + esc(regId) + '</div></div></div><table>' + rows + '</table></div>' +
+      '<div class="ft">Submitted on ' + esc(when) + '</div></div></body></html>';
+  }
+  $("copySlip").addEventListener("click", function () { copyOrShow(slipText(), $("copyBox"), $("dlStatus")); });
+  $("dlSlip").addEventListener("click", function () {
+    var st = $("dlStatus"), name = "registration-" + regId + ".html";
+    if (!dlApi) { $("dlSlip").hidden = true; st.textContent = "Downloads are not available in this view. Use Copy details instead."; return; }
+    dlApi.save({ filename: name, data: slip() }).then(function () { st.textContent = "Saved " + name + "."; }, function (e) {
+      if (e && e.code === "declined") { st.textContent = "Download cancelled."; return; }
+      $("dlSlip").hidden = true; st.textContent = "This view cannot save files. Use Copy details instead.";
+    });
+  });
+
+  /* admin dashboard */
+    var shell = document.querySelector(".shell"), records = [], unsub = null, loadTimer = null;
+  var DEG = ["B.Sc. CS", "M.Sc. CS", "BCA", "MCA"], ROLES = ["Developer", "Analyst", "Tester", "Software Architect"], COMP = ["Google", "Amazon", "Flipkart", "Microsoft"];
+
+  function showAdminLogin() {
+    form.hidden = true; $("review").hidden = true; $("done").classList.remove("show"); $("dash").hidden = true;
+    $("login").hidden = false; shell.classList.remove("admin"); $("aUser").focus();
+  }
+  function leaveAdmin() {
+    if (unsub) { unsub(); unsub = null; }
+    clearTimeout(loadTimer); records = []; adminPass = "";
+    $("login").hidden = true; $("dash").hidden = true; shell.classList.remove("admin");
+    $("review").hidden = true; $("done").classList.remove("show"); $("rvErr").hidden = true;
+    $("csvBox").hidden = true; $("loginErr").hidden = true; $("aUser").value = ""; $("aPass").value = "";
+    form.hidden = false;
+  }
+  $("openAdmin").addEventListener("click", showAdminLogin);
+  $("loginBack").addEventListener("click", leaveAdmin);
+  $("logout").addEventListener("click", leaveAdmin);
+  var adminUser = "", adminPass = "";
+  function loadRecords() {
+    var st = $("dashStatus");
+    st.textContent = "Loading registrations…";
+    return fetch(SCRIPT_URL + "?action=list&user=" + encodeURIComponent(adminUser) + "&pass=" + encodeURIComponent(adminPass))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw (j && j.error === "unauthorized" ? "unauthorized" : "error");
+        records = (j.rows || []).sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
+        st.textContent = ""; render();
+      });
+  }
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var u = $("aUser").value.trim(), p = $("aPass").value, err = $("loginErr");
+    $("aPass").value = "";
+    if (!configured) { err.hidden = false; err.textContent = "Google Sheets is not connected. Set SCRIPT_URL in index.html."; return; }
+    err.hidden = true; adminUser = u; adminPass = p;
+    loadRecords().then(function () {
+      $("login").hidden = true; $("dash").hidden = false; shell.classList.add("admin");
+    }, function (m) {
+      adminPass = "";
+      err.hidden = false;
+      err.textContent = m === "unauthorized" ? "Incorrect username or password." : "Could not reach Google Sheets. Check SCRIPT_URL and your connection.";
+    });
+  });
+  $("refresh").addEventListener("click", function () {
+    loadRecords().catch(function () { $("dashStatus").textContent = "Could not refresh from Google Sheets."; });
+  });
+
+  function top(list, key) {
+    var m = {}, best = "–", n = 0;
+    list.forEach(function (r) { var k = r[key]; if (k) { m[k] = (m[k] || 0) + 1; if (m[k] > n) { n = m[k]; best = k; } } });
+    return best;
+  }
+  function stat(label, value) {
+    var d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
+    d.className = "stat"; b.textContent = value; s.textContent = label; d.appendChild(b); d.appendChild(s); return d;
+  }
+  function breakdown(title, options, key) {
+    var wrap = document.createElement("div"), h = document.createElement("h3");
+    wrap.className = "bk"; h.textContent = title; wrap.appendChild(h);
+    options.forEach(function (o) {
+      var n = records.filter(function (r) { return r[key] === o; }).length;
+      var row = document.createElement("div"), lab = document.createElement("div"), a = document.createElement("span"), b = document.createElement("b");
+      var track = document.createElement("div"), fill = document.createElement("div");
+      row.className = "bkrow"; lab.className = "lab"; track.className = "track"; fill.className = "fill";
+      a.textContent = o; b.textContent = n; lab.appendChild(a); lab.appendChild(b);
+      fill.style.width = records.length ? Math.round(n / records.length * 100) + "%" : "0%";
+      track.appendChild(fill); row.appendChild(lab); row.appendChild(track); wrap.appendChild(row);
+    });
+    return wrap;
+  }
+  function render() {
+    var ages = records.map(function (r) { return Number(r.age); }).filter(function (n) { return n > 0; });
+    var avg = ages.length ? (ages.reduce(function (a, b) { return a + b; }, 0) / ages.length).toFixed(1) : "–";
+    var stats = $("stats"); stats.textContent = "";
+    stats.appendChild(stat("Registrations", records.length));
+    stats.appendChild(stat("Average age", avg));
+    stats.appendChild(stat("Top degree", top(records, "degree")));
+    stats.appendChild(stat("Top company", top(records, "company")));
+    var bks = $("bks"); bks.textContent = "";
+    bks.appendChild(breakdown("By degree", DEG, "degree"));
+    bks.appendChild(breakdown("By job role", ROLES, "role"));
+    bks.appendChild(breakdown("By company", COMP, "company"));
+
+    var q = $("q").value.trim().toLowerCase(), fd = $("fDegree").value;
+    var rows = records.filter(function (r) {
+      if (fd && r.degree !== fd) return false;
+      return !q || [r.name, r.email, r.mobile, r.regId].join(" ").toLowerCase().indexOf(q) >= 0;
+    });
+    var body = $("rows"); body.textContent = "";
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr"), td = document.createElement("td");
+      if (typeof r.photo === "string" && /^data:image\/jpeg;base64,/.test(r.photo)) {
+        var im = document.createElement("img"); im.alt = ""; im.src = r.photo; td.appendChild(im);
+      }
+      tr.appendChild(td);
+      var when = r.createdAt ? new Date(r.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "";
+      [r.regId, r.name, r.gender, r.age, r.mobile, r.email, r.degree, r.role, r.company, when].forEach(function (v) {
+        var c = document.createElement("td"); c.textContent = v == null ? "" : v; tr.appendChild(c);
+      });
+      body.appendChild(tr);
+    });
+    $("empty").hidden = rows.length > 0;
+    $("empty").textContent = records.length ? "No registrations match your search." : "No registrations yet. Use Refresh to load new entries from Google Sheets.";
+    $("tblWrap").hidden = rows.length === 0;
+  }
+  $("q").addEventListener("input", render);
+  $("fDegree").addEventListener("change", render);
+
+  function adminCsv() {
+    var head = ["Registration No", "Name", "Gender", "Age", "Mobile", "Email", "Degree", "Job Role", "Company", "Photo File", "Submitted"];
+    var rows = records.map(function (r) {
+      return [r.regId, r.name, r.gender, r.age, String(r.mobile || "").replace(/^\+91\s*/, ""), r.email, r.degree, r.role, r.company, r.photoName, r.createdAt];
+    });
+    return "﻿" + [head].concat(rows).map(function (row) { return row.map(csvCell).join(","); }).join("\r\n") + "\r\n";
+  }
+  function showCsv(text, msg) {
+    $("csvBox").hidden = false; $("csvBox").value = text; $("csvBox").focus(); $("csvBox").select();
+    $("dashStatus").textContent = msg;
+  }
+  $("dashCsv").addEventListener("click", function () {
+    var st = $("dashStatus"), text = adminCsv(), name = "student-registrations-" + new Date().toISOString().slice(0, 10) + ".csv";
+    if (!records.length) { st.textContent = "There are no registrations to download yet."; return; }
+    if (!dlApi) { showCsv(text, "Downloads are not available in this view. Copy the CSV below into a file named " + name + "."); return; }
+    dlApi.save({ filename: name, data: text }).then(function () { st.textContent = "Saved " + name + "."; }, function (e) {
+      if (e && e.code === "declined") st.textContent = "Download cancelled.";
+      else showCsv(text, "This view cannot save files. Copy the CSV below into a file named " + name + ".");
+    });
+  });
+  $("dashCopy").addEventListener("click", function () {
+    if (!records.length) { $("dashStatus").textContent = "There are no registrations to copy yet."; return; }
+    copyOrShow(adminCsv(), $("csvBox"), $("dashStatus"));
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".back"), function (b) { b.addEventListener("click", leaveAdmin); });
+
+  function clearAll() {
+    form.reset(); touched = {}; setPhoto(null);
+    Object.keys(rules).forEach(function (k) { show(k, ""); });
+    $("summary").classList.remove("show"); preview();
+  }
+  $("reset").addEventListener("click", clearAll);
+  $("again").addEventListener("click", function () { clearAll(); $("done").classList.remove("show"); $("review").hidden = true; form.hidden = false; $("name").focus(); });
+  preview();
+})();
+</script>
+</body>
+</html>
